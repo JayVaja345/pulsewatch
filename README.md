@@ -1,6 +1,12 @@
 # PulseWatch
 
-A distributed uptime monitoring platform built with Node.js, Redis, BullMQ, PostgreSQL, and Next.js.
+PulseWatch is a self hosted uptime monitoring platform designed to track the availability and performance of websites and HTTP endpoints.
+
+It continuously checks configured monitors, records response times and availability, and provides a dashboard for viewing health status, check history, and uptime statistics.
+
+Beyond monitoring, PulseWatch explores the engineering challenges behind reliable distributed systems. It uses asynchronous job processing, Redis distributed locks, fencing tokens, and the Transactional Outbox pattern to coordinate monitoring work and protect against stale worker execution.
+
+The project was built to explore how background processing, concurrency control, and reliable event delivery work together in a practical distributed application.
 
 ## System Architecture
 
