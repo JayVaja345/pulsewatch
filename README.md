@@ -136,5 +136,3 @@ The backend includes automated tests using Vitest and Supertest.
 ## Author
 
 **Jay Vaja**
-
-GitHub: [@JayVaja345](https://github.com/JayVaja345)
