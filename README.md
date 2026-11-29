@@ -1,107 +1,99 @@
 # PulseWatch
 
-**A distributed uptime monitoring system built with Node.js, Redis, BullMQ, PostgreSQL and TypeScript.**
+A distributed uptime monitoring platform built with Node.js, Redis, BullMQ, PostgreSQL, and Next.js.
 
-PulseWatch monitors website availability through asynchronous background workers. Its backend focuses on reliable job execution, distributed coordination, concurrency control and persistent monitoring history.
+## System Architecture
 
-## Architecture
-
-```text
-                 Next.js Client
-                      |
-                      v
-                 Express API
-                      |
-             +--------+--------+
-             |                 |
-             v                 v
-         PostgreSQL          Redis
-          (Prisma)           (BullMQ)
-             |                 |
-             |                 v
-             |          Monitoring Worker
-             |                 |
-             |          Distributed Lock
-             |                 |
-             |          HTTP Health Check
-             |                 |
-             +<----------------+
-                  Persist Results
-
-              Outbox Processor
-                     |
-                     v
-                  Redis
+```mermaid
+flowchart TD
+    A[Next.js Dashboard] --> B[Express API]
+    B --> C[(PostgreSQL)]
+    C --> D[Transactional Outbox]
+    D --> E[Outbox Processor]
+    E --> F[Redis and BullMQ]
+    F --> G[Monitor Worker]
+    G --> H[Redis Distributed Lock]
+    G --> I[HTTP Health Check]
+    G --> J[(PostgreSQL)]
+    J --> A
 ```
 
-## Core Engineering
+## Core Functionality
 
-### 1. Asynchronous Job Processing
+- Create, update, pause, resume, and delete monitors.
+- Perform scheduled HTTP health checks.
+- Track monitor status and response times.
+- View check history and uptime statistics across 24 hour, 7 day, and 30 day periods.
+- Process monitoring jobs asynchronously using BullMQ and Redis.
+- Protect concurrent monitor execution with distributed locks and fencing tokens.
+- Reliably record monitor creation events using the Transactional Outbox pattern.
 
-- Redis and BullMQ manage background monitoring jobs.
-- API operations are separated from monitor execution.
-- Dedicated worker processes execute scheduled health checks.
-- Monitoring results are persisted independently of API request handling.
+## Core Engineering Concepts
 
-### 2. Distributed Locking and Concurrency Control
+### Asynchronous Job Processing
 
-- Redis based distributed locks coordinate monitor execution.
-- Prevents overlapping execution across competing workers.
-- Fencing tokens protect against stale workers performing outdated operations.
-- Monotonically increasing tokens provide an execution ownership mechanism.
+BullMQ and Redis handle monitoring jobs outside the API request lifecycle. The worker processes scheduled checks independently of the API server.
 
-### 3. Reliable Event Processing
+### Distributed Locking
 
-- Implements the Transactional Outbox pattern.
-- A dedicated Outbox processor handles asynchronous event processing.
-- Separates event creation from background event delivery.
+Redis provides per-monitor distributed locks with a 10 second lease. Atomic Lua scripts handle lock acquisition, renewal, and release.
 
-### 4. Database and Persistence
+Lock renewal and release verify the lock owner's unique token, preventing one worker from modifying another worker's lock.
 
-- PostgreSQL for persistent application data.
-- Prisma 7 for database access and schema management.
-- Version controlled database migrations.
-- Persistent monitor configurations and health check history.
+### Fencing Tokens
+
+Each lock acquisition attempt increments a Redis-backed fencing counter. Successful acquisitions receive monotonically increasing tokens.
+
+Before saving a check, a database transaction conditionally updates the monitor only when the worker's token is newer than the last accepted token.
+
+The monitor update and check insertion happen atomically, preventing stale workers from overwriting newer results.
+
+#### Stale Worker Protection
+
+```mermaid
+flowchart TD
+    A[Worker A receives token 41] --> B[Worker A starts slow check]
+    C[Worker B receives token 42] --> D[Worker B finishes check]
+    D --> E[Database accepts token 42]
+    B --> F[Worker A finishes check]
+    F --> G{Is 41 greater than stored token 42?}
+    G -->|No| H[Discard stale result]
+    G -->|Yes| I[Accept result]
+```
+
+### Transactional Outbox
+
+Monitor creation and its corresponding Outbox event are committed in the same database transaction.
+
+A separate processor retrieves pending events and publishes monitoring jobs to BullMQ. Successfully processed events are marked as processed. Failed events retain their error details and increment their retry attempt count.
+
+### Database and Persistence
+
+PostgreSQL stores monitor records, health check history, and Outbox events. Prisma provides database access and transaction management.
 
 ## Technology Stack
 
-| Layer        | Technology                      |
-| ------------ | ------------------------------- |
-| Frontend     | Next.js, React, TypeScript      |
-| Backend      | Node.js, Express.js, TypeScript |
-| Database     | PostgreSQL                      |
-| ORM          | Prisma 7                        |
-| Job Queue    | BullMQ                          |
-| Coordination | Redis                           |
-| Testing      | Vitest, Supertest               |
+| Layer             | Technology                   |
+| ----------------- | ---------------------------- |
+| Frontend          | Next.js, React, TypeScript   |
+| Styling           | Tailwind CSS                 |
+| Backend           | Node.js, Express, TypeScript |
+| Database          | PostgreSQL                   |
+| ORM               | Prisma 7.10.0                |
+| Queue             | BullMQ                       |
+| Cache and Locking | Redis                        |
+| Testing           | Vitest, Supertest            |
 
 ## Project Structure
 
 ```text
 pulsewatch/
-├── client/
-│   ├── app/
-│   ├── components/
-│   └── lib/
-│
-├── server/
-│   ├── prisma/
-│   │   ├── migrations/
-│   │   └── schema.prisma
-│   └── src/
-│       ├── config/
-│       ├── lib/
-│       ├── queue/
-│       ├── routes/
-│       ├── services/
-│       ├── workers/
-│       ├── server.ts
-│       └── worker.ts
-│
+├── client/       # Next.js frontend
+├── server/       # Express backend and monitoring worker
 └── README.md
 ```
 
-## Running Locally
+## Local Development
 
 ### Prerequisites
 
@@ -110,41 +102,33 @@ pulsewatch/
 - PostgreSQL
 - Redis
 
-### Setup
+### Configuration
 
-```bash
-git clone https://github.com/JayVaja345/pulsewatch.git
-cd pulsewatch
-```
-
-Install dependencies:
-
-```bash
-cd server
-pnpm install
-
-cd ../client
-pnpm install
-```
-
-Configure environment variables in `server/.env` and `client/.env.local`.
-
-Frontend API configuration:
+Configure the frontend API URL in `client/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1
 ```
 
-Start PostgreSQL and Redis, then start the API server, monitoring worker and Next.js development server using the scripts defined in their respective `package.json` files.
+Configure the backend environment variables using the server environment configuration.
 
-The local API runs on port `5000`.
+### Run the Application
+
+1. Start PostgreSQL and Redis.
+2. Install project dependencies using pnpm.
+3. Apply Prisma database migrations.
+4. Start the backend API server.
+5. Start the monitoring worker in a separate terminal.
+6. Start the Next.js frontend.
+
+Use the development scripts defined in the respective package files to start each process.
 
 ## Testing
 
-Backend tests are written using Vitest and Supertest.
+The backend includes automated tests using Vitest and Supertest.
 
-The test suite covers API routes and monitor checking services.
+## Author
 
----
+**Jay Vaja**
 
-**Jay Vaja** · [GitHub](https://github.com/JayVaja345)
+GitHub: [@JayVaja345](https://github.com/JayVaja345)
