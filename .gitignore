@@ -1,0 +1,25 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.idea/
+
+# Log files
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Build and cache output
+dist/
+build/
+coverage/
+.turbo/
+.cache/

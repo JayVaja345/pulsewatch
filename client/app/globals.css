@@ -1,0 +1,378 @@
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ========================================
+   PULSEWATCH DESIGN TOKENS
+======================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Backgrounds and surfaces */
+  --background: #000000;
+  --card: #181818;
+  --popover: #1f1f1f;
+  --surface-secondary: #1f1f1f;
+  --surface-elevated: #272727;
+
+  /* Text */
+  --foreground: #ffffff;
+  --muted: #272727;
+  --muted-foreground: #9b9b9b;
+
+  /* Interactive elements */
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #272727;
+  --secondary-foreground: #ffffff;
+  --accent: #272727;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+
+  /* Borders and focus */
+  --border: #313131;
+  --input: #313131;
+  --ring: #9b9b9b;
+
+  /* Monitoring status */
+  --status-up: #22c55e;
+  --status-down: #ef4444;
+  --status-pending: #eab308;
+
+  /* Charts */
+  --chart-1: #22c55e;
+  --chart-2: #9b9b9b;
+  --chart-3: #ffffff;
+  --chart-4: #eab308;
+  --chart-5: #ef4444;
+
+  /* Sidebar */
+  --sidebar: #181818;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #272727;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #313131;
+  --sidebar-ring: #9b9b9b;
+
+  /* Shape */
+  --radius: 0.5rem;
+}
+
+/* ========================================
+   TAILWIND THEME MAPPING
+======================================== */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-status-up: var(--status-up);
+  --color-status-down: var(--status-down);
+  --color-status-pending: var(--status-pending);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Spacing system */
+  --spacing-25: 2px;
+  --spacing-50: 4px;
+  --spacing-75: 8px;
+  --spacing-100: 12px;
+  --spacing-200: 16px;
+  --spacing-300: 24px;
+  --spacing-400: 32px;
+  --spacing-500: 40px;
+  --spacing-600: 48px;
+  --spacing-700: 64px;
+  --spacing-800: 80px;
+  --spacing-900: 96px;
+
+  /* Radius system */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+/* ========================================
+   GLOBAL BASE STYLES
+======================================== */
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply font-sans;
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    min-height: 100vh;
+    font-family: var(--font-geist-sans), sans-serif;
+    text-wrap: pretty;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #ffffff;
+    color: #000000;
+  }
+}
+
+/* ========================================
+   PULSEWATCH TYPOGRAPHY SYSTEM
+======================================== */
+
+@layer components {
+  /* Headings */
+  .heading-1 {
+    @apply text-6xl font-semibold;
+  }
+
+  .heading-2 {
+    @apply text-5xl font-semibold;
+  }
+
+  .heading-3 {
+    @apply text-4xl font-semibold;
+  }
+
+  .heading-4 {
+    @apply text-3xl font-semibold;
+  }
+
+  .heading-5 {
+    @apply text-2xl font-semibold;
+  }
+
+  .heading-6 {
+    @apply text-xl font-semibold;
+  }
+
+  /* Titles */
+  .title-1 {
+    @apply text-xl font-medium;
+  }
+
+  .title-2 {
+    @apply text-lg font-medium;
+  }
+
+  .title-3 {
+    @apply text-base font-medium;
+  }
+
+  .title-4 {
+    @apply text-sm font-medium;
+  }
+
+  .title-5 {
+    @apply text-xs font-medium;
+  }
+
+  /* Body text */
+  .body-1 {
+    @apply text-base font-semibold;
+  }
+
+  .body-2 {
+    @apply text-base font-medium;
+  }
+
+  .body-3 {
+    @apply text-base font-normal;
+  }
+
+  .body-4 {
+    @apply text-sm font-semibold;
+  }
+
+  .body-5 {
+    @apply text-sm font-medium;
+  }
+
+  .body-6 {
+    @apply text-sm font-normal;
+  }
+
+  /* Button text */
+  .button-lg {
+    @apply text-lg font-semibold;
+  }
+
+  .button-md {
+    @apply text-base font-semibold;
+  }
+
+  .button-sm {
+    @apply text-sm font-semibold;
+  }
+
+  .button-xsm {
+    @apply text-xs font-semibold;
+  }
+
+  /* Captions and metadata */
+  .caption-1 {
+    @apply text-sm font-medium;
+  }
+
+  .caption-2 {
+    @apply text-sm font-normal;
+  }
+
+  .caption-3 {
+    @apply text-xs font-semibold;
+  }SSSSSSSSS
+
+  .caption-4 {
+    @apply text-xs font-medium;
+  }
+
+  .caption-5 {
+    @apply text-xs font-normal;
+  }
+}
+
+
+/* PulseWatch 3D server animation */
+
+@keyframes server-float {
+  0%, 100% {
+    transform: rotateY(-22deg) rotateX(7deg) translateY(0);
+  }
+  50% {
+    transform: rotateY(-16deg) rotateX(5deg) translateY(-9px);
+  }
+}
+
+@keyframes server-light {
+  0%, 100% {
+    opacity: 0.45;
+    box-shadow: 0 0 3px #22c55e;
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 12px #22c55e, 0 0 22px #22c55e55;
+  }
+}
+
+@keyframes server-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(220px);
+    opacity: 0;
+  }
+}
+
+@keyframes server-data {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.server-3d {
+  animation: server-float 7s ease-in-out infinite;
+  transform-style: preserve-3d;
+  transition: filter 500ms ease;
+}
+
+.server-3d:hover {
+  filter: brightness(1.18);
+}
+
+.server-led {
+  animation: server-light 2.4s ease-in-out infinite;
+}
+
+.server-led:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.server-led:nth-child(3) {
+  animation-delay: 1s;
+}
+
+.server-scan {
+  animation: server-scan 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.server-data {
+  animation: server-data 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .server-3d,
+  .server-led,
+  .server-scan,
+  .server-data {
+    animation: none !important;
+  }
+}
+

@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model Monitor {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  status    String   @default("PENDING")
+  isActive Boolean @default(true)
+  lastFencingToken BigInt @default(0)
+  checkIntervalSeconds Int            @default(60)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  checks    MonitorCheck[]
+}
+
+
+model MonitorCheck {
+  id             String   @id @default(cuid())
+  monitorId      String
+  isUp           Boolean
+  statusCode     Int?
+  responseTimeMs Int
+  error          String?
+  checkedAt      DateTime @default(now())
+
+  monitor        Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId, checkedAt])
+}
+
+model OutboxEvent {
+  id          String    @id @default(cuid())
+  eventType   String
+  payload     Json
+  status      String    @default("PENDING")
+  attempts    Int       @default(0)
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([status, createdAt])
+}
+
